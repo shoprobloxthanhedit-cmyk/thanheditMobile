@@ -1,0 +1,185 @@
+--// 🐼 PANDA HUB 5 TAB
+
+local player = game.Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+local TeleportService = game:GetService("TeleportService")
+
+-- GUI
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+
+-- TOGGLE BUTTON
+local toggle = Instance.new("TextButton", gui)
+toggle.Size = UDim2.new(0,120,0,40)
+toggle.Position = UDim2.new(0,20,0.5,0)
+toggle.Text = "MENU"
+
+-- MAIN
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,650,0,420)
+main.Position = UDim2.new(0.5,-325,0.5,-210)
+main.BackgroundColor3 = Color3.fromRGB(25,25,25)
+main.Visible = false
+main.Active = true
+main.Draggable = true
+
+Instance.new("UICorner", main)
+
+toggle.MouseButton1Click:Connect(function()
+    main.Visible = not main.Visible
+end)
+
+-- TITLE
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,40)
+title.Text = "🐼 PANDA HUB 5 TAB"
+title.BackgroundTransparency = 1
+title.TextScaled = true
+
+-- FPS
+local fpsLabel = Instance.new("TextLabel", main)
+fpsLabel.Position = UDim2.new(1,-120,0,5)
+fpsLabel.Size = UDim2.new(0,120,0,30)
+fpsLabel.BackgroundTransparency = 1
+
+local fps, last = 0, tick()
+RunService.RenderStepped:Connect(function()
+    fps += 1
+    if tick()-last >= 1 then
+        fpsLabel.Text = "FPS: "..fps
+        fps = 0
+        last = tick()
+    end
+end)
+
+-- TABS
+local tabNames = {"Server","Player","Farm","Raid","Extra"}
+local pages = {}
+
+for i,name in ipairs(tabNames) do
+    local btn = Instance.new("TextButton", main)
+    btn.Size = UDim2.new(0.2,0,0,30)
+    btn.Position = UDim2.new((i-1)*0.2,0,0,40)
+    btn.Text = name
+    
+    local page = Instance.new("Frame", main)
+    page.Size = UDim2.new(1,0,1,-70)
+    page.Position = UDim2.new(0,0,0,70)
+    page.Visible = false
+    pages[name] = page
+
+    btn.MouseButton1Click:Connect(function()
+        for _,p in pairs(pages) do p.Visible = false end
+        page.Visible = true
+    end)
+end
+
+pages["Server"].Visible = true
+
+-- =====================
+-- 🌐 SERVER
+-- =====================
+local hop = Instance.new("TextButton", pages["Server"])
+hop.Size = UDim2.new(0.5,0,0,40)
+hop.Position = UDim2.new(0.25,0,0.2,0)
+hop.Text = "Hop Server"
+
+hop.MouseButton1Click:Connect(function()
+    local placeId = game.PlaceId
+    local data = HttpService:JSONDecode(game:HttpGet(
+        "https://games.roblox.com/v1/games/"..placeId.."/servers/Public?limit=100"
+    ))
+    for _,v in pairs(data.data) do
+        if v.playing < v.maxPlayers then
+            TeleportService:TeleportToPlaceInstance(placeId, v.id)
+            break
+        end
+    end
+end)
+
+-- =====================
+-- ⚡ PLAYER
+-- =====================
+local function getHum()
+    local char = player.Character or player.CharacterAdded:Wait()
+    return char:FindFirstChildOfClass("Humanoid")
+end
+
+local speedOn = false
+local speedBtn = Instance.new("TextButton", pages["Player"])
+speedBtn.Size = UDim2.new(0.5,0,0,40)
+speedBtn.Position = UDim2.new(0.25,0,0.2,0)
+speedBtn.Text = "Speed OFF"
+
+speedBtn.MouseButton1Click:Connect(function()
+    speedOn = not speedOn
+    speedBtn.Text = "Speed "..(speedOn and "ON" or "OFF")
+    local hum = getHum()
+    if hum then hum.WalkSpeed = speedOn and 100 or 16 end
+end)
+
+local jumpOn = false
+local jumpBtn = Instance.new("TextButton", pages["Player"])
+jumpBtn.Size = UDim2.new(0.5,0,0,40)
+jumpBtn.Position = UDim2.new(0.25,0,0.4,0)
+jumpBtn.Text = "Jump OFF"
+
+jumpBtn.MouseButton1Click:Connect(function()
+    jumpOn = not jumpOn
+    jumpBtn.Text = "Jump "..(jumpOn and "ON" or "OFF")
+    local hum = getHum()
+    if hum then hum.JumpPower = jumpOn and 100 or 50 end
+end)
+
+-- =====================
+-- 🌾 FARM LEVEL
+-- =====================
+local farmOn = false
+local farmBtn = Instance.new("TextButton", pages["Farm"])
+farmBtn.Size = UDim2.new(0.5,0,0,40)
+farmBtn.Position = UDim2.new(0.25,0,0.2,0)
+farmBtn.Text = "Auto Farm OFF"
+
+farmBtn.MouseButton1Click:Connect(function()
+    farmOn = not farmOn
+    farmBtn.Text = "Auto Farm "..(farmOn and "ON" or "OFF")
+end)
+
+task.spawn(function()
+    while task.wait(0.5) do
+        if farmOn then
+            print("Farming Level...")
+            -- bạn có thể thêm logic đánh quái ở đây
+        end
+    end
+end)
+
+-- =====================
+-- ⚔ RAID
+-- =====================
+local raidOn = false
+local raidBtn = Instance.new("TextButton", pages["Raid"])
+raidBtn.Size = UDim2.new(0.5,0,0,40)
+raidBtn.Position = UDim2.new(0.25,0,0.2,0)
+raidBtn.Text = "Auto Raid OFF"
+
+raidBtn.MouseButton1Click:Connect(function()
+    raidOn = not raidOn
+    raidBtn.Text = "Auto Raid "..(raidOn and "ON" or "OFF")
+end)
+
+task.spawn(function()
+    while task.wait(1) do
+        if raidOn then
+            print("Raid Running...")
+        end
+    end
+end)
+
+-- =====================
+-- 🧩 EXTRA
+-- =====================
+local txt = Instance.new("TextLabel", pages["Extra"])
+txt.Size = UDim2.new(1,0,0,50)
+txt.Text = "More features soon..."
+txt.BackgroundTransparency = 1
